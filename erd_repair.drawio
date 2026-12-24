@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram name="ERD — схема базы данных ателье" id="repair-erd">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client" value="&lt;b&gt;Клиенты (Clients)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;FullName: TEXT NOT NULL, max 120&lt;br&gt;Phone: TEXT NOT NULL, max 32&lt;br&gt;Notes: TEXT NULL, max 600&lt;br&gt;CreatedAt: TEXT NOT NULL" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="285" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="order" value="&lt;b&gt;Заказы (Orders)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; ClientId → Clients&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; CreatedByUserId → UserAccounts&lt;br&gt;AcceptedAt: TEXT NOT NULL&lt;br&gt;PlannedReadyAt: TEXT NOT NULL&lt;br&gt;Status: INTEGER NOT NULL&lt;br&gt;Comment: TEXT NULL, max 800" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="370" y="70" width="285" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="garment" value="&lt;b&gt;Изделия (GarmentItems)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; RepairOrderId → Orders&lt;br&gt;Description: TEXT NOT NULL, max 160&lt;br&gt;DefectDescription: TEXT NULL, max 600" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="285" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="line" value="&lt;b&gt;Работы (OrderServiceLines)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; GarmentItemId → GarmentItems&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; RepairServiceId → Services&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; MasterId → Masters&lt;br&gt;Quantity: INTEGER, CHECK &gt; 0&lt;br&gt;UnitPrice: INTEGER (копейки), CHECK ≥ 0&lt;br&gt;IsCompleted: INTEGER&lt;br&gt;CompletedAt: TEXT NULL" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="70" width="285" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="service" value="&lt;b&gt;Услуги (Services)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;Name: TEXT NOT NULL, max 100&lt;br&gt;Description: TEXT NULL, max 500&lt;br&gt;BasePrice: INTEGER (копейки), CHECK ≥ 0&lt;br&gt;IsActive: INTEGER" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="100" width="285" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;Учётные записи (UserAccounts)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;UserName: TEXT UNIQUE, max 64&lt;br&gt;Password: TEXT NOT NULL, max 128&lt;br&gt;Role: INTEGER (0 админ / 1 мастер)&lt;br&gt;&lt;b&gt;FK UNIQUE&lt;/b&gt; MasterId → Masters, NULL для админа&lt;br&gt;IsActive: INTEGER&lt;br&gt;MustChangePassword: INTEGER&lt;br&gt;CreatedAt: TEXT" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="370" y="500" width="285" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="master" value="&lt;b&gt;Мастера (Masters)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; Id: INTEGER&lt;br&gt;FullName: TEXT NOT NULL, max 120&lt;br&gt;Phone: TEXT NULL, max 32&lt;br&gt;IsActive: INTEGER" style="shape=rectangle;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;rounded=0;fillColor=#FFFFFF;strokeColor=#4D64E8;strokeWidth=2;fontSize=12;fontColor=#182338;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="520" width="285" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-client-order" value="Клиент 1 — 0..* заказов" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="client" target="order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-order" value="Учётная запись 1 — 0..* созданных заказов" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="user" target="order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-order-garment" value="Заказ 1 — 1..* изделий при сохранении" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="order" target="garment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-garment-line" value="Изделие 1 — 1..* работ при сохранении" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="garment" target="line">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-service-line" value="Услуга 1 — 0..* работ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="service" target="line">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-master-line" value="Мастер 1 — 0..* назначенных работ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="master" target="line">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-master" value="Мастер 1 — 0..1 учётная запись (роль Master требует MasterId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeColor=#8290A7;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="user" target="master">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

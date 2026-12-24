@@ -1,0 +1,250 @@
+<UserControl x:Class="ClothingRepair.App.Views.MasterWorkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource CanvasBrush}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="CenteredWorkCell" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SelectionBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource SelectionBorderBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="34">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel LastChildFill="False" Margin="0,0,0,22">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="#182338" />
+                <TextBlock Text="{Binding Subtitle}" Margin="0,6,0,0" Foreground="#738097" />
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Обновить" Command="{Binding RefreshCommand}"
+                    Style="{StaticResource CompactButton}" VerticalAlignment="Top" />
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="14" Padding="16">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                             ToolTip="Поиск по номеру заказа, клиенту, изделию или услуге" />
+                    <Button Content="Найти" Command="{Binding RefreshCommand}"
+                            Style="{StaticResource CompactButton}" Margin="8,0,0,0" />
+                    <ComboBox Width="155" Margin="8,0,0,0"
+                              SelectedValue="{Binding WorkFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag"
+                              ToolTip="Фильтр по состоянию назначенных работ">
+                        <ComboBoxItem Content="Все работы" Tag="all" />
+                        <ComboBoxItem Content="Незавершённые" Tag="unfinished" />
+                        <ComboBoxItem Content="Выполненные" Tag="completed" />
+                    </ComboBox>
+                </WrapPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Информация о заказе" Command="{Binding ViewOrderDetailsCommand}"
+                            Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding WorkItems}" SelectedItem="{Binding SelectedWork}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Заказ" Binding="{Binding OrderNumber}" Width="125" SortMemberPath="OrderId" />
+                        <DataGridTextColumn Header="Клиент" Binding="{Binding ClientName}" Width="145" />
+                        <DataGridTextColumn Header="Изделие" Binding="{Binding GarmentDescription}" Width="1.4*" />
+                        <DataGridTextColumn Header="Работа" Binding="{Binding ServiceName}" Width="1.3*" />
+                        <DataGridTextColumn Header="Срок" Binding="{Binding PlannedReadyAt, StringFormat=dd.MM.yyyy}" Width="105" />
+                        <DataGridTemplateColumn Header="Состояние" Width="170" SortMemberPath="WorkStateSortOrder"
+                                                CellStyle="{StaticResource CenteredWorkCell}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="StateBadge" Background="#F1F2F5" CornerRadius="8" Padding="10,5"
+                                            Width="120" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock x:Name="StateText" Text="{Binding WorkStateLabel}" Foreground="#667085"
+                                                   FontSize="12" FontWeight="SemiBold" TextAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding CanCompleteWork}" Value="True">
+                                            <Setter TargetName="StateBadge" Property="Background" Value="#EEF1FF" />
+                                            <Setter TargetName="StateText" Property="Foreground" Value="#4055C8" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter TargetName="StateBadge" Property="Background" Value="#EFF1F4" />
+                                            <Setter TargetName="StateText" Property="Foreground" Value="#606A7B" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Действие" Width="200" CanUserSort="False"
+                                                CellStyle="{StaticResource CenteredWorkCell}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Button Content="Начать работу" Width="130" Padding="10,7"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                Visibility="{Binding CanStartWork, Converter={StaticResource BoolToVisibility}}"
+                                                Command="{Binding DataContext.StartWorkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Content="Завершить" Width="130" Padding="10,7"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                Visibility="{Binding CanCompleteWork, Converter={StaticResource BoolToVisibility}}"
+                                                Command="{Binding DataContext.CompleteWorkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock Text="Недоступно" Foreground="#929AAA" FontSize="12"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="10,0"
+                                                   Visibility="{Binding HasUnavailableAction, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="#738097" Margin="2,12,0,0" />
+        <Grid Grid.RowSpan="3" Panel.ZIndex="31">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOrderDetailsOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#40131A25" />
+            <Border Width="720" MaxHeight="760" Style="{StaticResource DialogCard}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.2" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseOrderDetailsCommand}"
+                                Style="{StaticResource DialogCloseButton}" Margin="14,0,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding OrderDetails.Number}" FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="Информация о заказе" FontSize="12"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                        <StackPanel>
+                            <UniformGrid Columns="2" Margin="0,0,0,12">
+                                <Border Style="{StaticResource DialogSection}" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="КЛИЕНТ" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding OrderDetails.ClientName}" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource InkBrush}" />
+                                        <TextBlock Text="{Binding OrderDetails.ClientPhone}" Foreground="{StaticResource MutedBrush}"
+                                                   Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource DialogSection}" Margin="6,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="СТАТУС И СРОКИ" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding OrderDetails.StatusLabel}" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource InkBrush}" />
+                                        <TextBlock Text="{Binding OrderDetails.AcceptedDateLabel}" />
+                                        <TextBlock Text="{Binding OrderDetails.PlannedReadyDateLabel}"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Border Style="{StaticResource DialogSection}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="КОММЕНТАРИЙ" Style="{StaticResource DialogSectionLabel}" />
+                                    <TextBlock Text="{Binding OrderDetails.CommentText}" TextWrapping="Wrap"
+                                               Foreground="{StaticResource InkBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="Изделия и работы" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{StaticResource InkBrush}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding OrderDetails.Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource DialogSection}" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Description}" FontWeight="SemiBold" FontSize="14"
+                                                           Foreground="{StaticResource InkBrush}" />
+                                                <TextBlock Text="{Binding DefectDisplay}" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,3,0,9" />
+                                                <ItemsControl ItemsSource="{Binding Services}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="White" BorderBrush="{StaticResource BorderBrushSoft}"
+                                                                    BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,7">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="70" />
+                                                                        <ColumnDefinition Width="100" />
+                                                                        <ColumnDefinition Width="105" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{Binding ServiceName}" FontWeight="SemiBold"
+                                                                                   Foreground="{StaticResource InkBrush}" />
+                                                                        <TextBlock Text="{Binding MasterLabel}"
+                                                                                   Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,3,0,0" />
+                                                                        <TextBlock Text="{Binding WorkStatusLabel}" Foreground="{StaticResource MutedBrush}"
+                                                                                   FontSize="11" Margin="0,3,0,0" />
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="1">
+                                                                        <TextBlock Text="Кол-во" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                                        <TextBlock Text="{Binding Quantity}" Margin="0,3,0,0" />
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="2">
+                                                                        <TextBlock Text="Цена" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                                        <TextBlock Text="{Binding UnitPrice, StringFormat={}{0:N2} ₽}" FontWeight="SemiBold"
+                                                                                   Foreground="{StaticResource InkBrush}" Margin="0,3,0,0" />
+                                                                    </StackPanel>
+                                                                    <StackPanel Grid.Column="3">
+                                                                        <TextBlock Text="Сумма" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                                        <TextBlock Text="{Binding Amount, StringFormat={}{0:N2} ₽}" FontWeight="SemiBold"
+                                                                                   Foreground="{StaticResource InkBrush}" Margin="0,3,0,0" />
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="#E9EBEF" BorderThickness="0,1,0,0"
+                            Padding="0,14,0,0" Margin="0,12,0,0">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding CloseOrderDetailsCommand}"
+                                    Style="{StaticResource SecondaryButton}" />
+                            <TextBlock Text="{Binding OrderDetails.Total, StringFormat=Итого: {0:N2} ₽}"
+                                       FontSize="16" FontWeight="Bold" Foreground="{StaticResource InkBrush}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

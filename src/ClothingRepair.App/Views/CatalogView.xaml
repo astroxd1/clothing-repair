@@ -1,0 +1,130 @@
+<UserControl x:Class="ClothingRepair.App.Views.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource CanvasBrush}">
+    <Grid Margin="34">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel LastChildFill="False" Margin="0,0,0,22">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="#182338" />
+                <TextBlock Text="{Binding Subtitle}" Margin="0,6,0,0" Foreground="#738097" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Обновить" Command="{Binding RefreshCommand}"
+                        Style="{StaticResource CompactButton}" Margin="0,0,8,0" />
+                <Button Content="＋  Новая услуга" Command="{Binding NewCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="14" Padding="16">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                             ToolTip="Поиск по названию или описанию услуги" />
+                    <Button Content="Найти" Command="{Binding RefreshCommand}"
+                            Style="{StaticResource CompactButton}" Margin="8,0,0,0" />
+                    <ComboBox Width="150" Margin="8,0,0,0"
+                              SelectedValue="{Binding ActivityFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag"
+                              ToolTip="Фильтр по доступности услуги">
+                        <ComboBoxItem Content="Все услуги" Tag="all" />
+                        <ComboBoxItem Content="Активные" Tag="active" />
+                        <ComboBoxItem Content="Отключённые" Tag="inactive" />
+                    </ComboBox>
+                </WrapPanel>
+                <DataGrid ItemsSource="{Binding Services}" SelectedItem="{Binding SelectedService}"
+                          PreviewMouseRightButtonDown="ServicesGrid_PreviewMouseRightButtonDown"
+                          LoadingRow="ServicesGrid_LoadingRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Услуга" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Базовая цена" Binding="{Binding BasePrice, StringFormat={}{0:N2} ₽}" Width="170" />
+                        <DataGridTemplateColumn Header="Активна" Width="105" SortMemberPath="IsActive">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ToggleButton IsChecked="{Binding IsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Style="{StaticResource ActiveSwitch}"
+                                                  HorizontalAlignment="Center"
+                                                  Click="ServiceActiveToggle_OnClick" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="#738097" Margin="2,12,0,0" />
+
+        <Grid Grid.RowSpan="3" Panel.ZIndex="30">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsEditorOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#40131A25" />
+            <Border Width="580" MaxHeight="690" Style="{StaticResource DialogCard}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.2" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,18">
+                        <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseEditorCommand}"
+                                Style="{StaticResource DialogCloseButton}" Margin="14,0,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="Карточка услуги" FontSize="21" FontWeight="Bold" Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="Изменение базовой цены не влияет на уже принятые заказы."
+                                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource DialogSection}">
+                                <StackPanel>
+                                    <TextBlock Text="УСЛУГА И ЦЕНА" Style="{StaticResource DialogSectionLabel}" />
+                                    <TextBlock Text="Название" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,13" />
+                                    <TextBlock Text="Описание" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                             TextWrapping="Wrap" Height="78" VerticalContentAlignment="Top" Margin="0,0,0,13" />
+                                    <TextBlock Text="Базовая цена, ₽" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding BasePrice, UpdateSourceTrigger=LostFocus, StringFormat=F2}"
+                                             GotKeyboardFocus="NumericField_OnGotKeyboardFocus"
+                                             PreviewMouseLeftButtonDown="NumericField_OnPreviewMouseLeftButtonDown" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DialogSection}" Margin="0">
+                                <CheckBox Content="Доступна для новых заказов" IsChecked="{Binding IsActive}"
+                                          Style="{StaticResource SwitchCheckBox}" MinHeight="30" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="#E9EBEF" BorderThickness="0,1,0,0"
+                            Padding="0,14,0,0" Margin="0,12,0,0">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Отмена" Command="{Binding CloseEditorCommand}"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,2,8,2" />
+                                <Button Content="Сохранить" Command="{Binding SaveCommand}" MinWidth="105" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,16,0" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

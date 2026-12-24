@@ -1,0 +1,30 @@
+﻿.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+.env
+.env.*
+appsettings.Local.json
+TestResults/
+.dotnet-home/
+.nuget/
+
+# Личные заметки, инструкции и архивы
+*.md
+*.zip
+*.7z
+*.rar
+
+# Локальные базы SQLite и временные файлы
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.log
+.idea/

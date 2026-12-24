@@ -1,0 +1,238 @@
+<UserControl x:Class="ClothingRepair.App.Views.TeamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource CanvasBrush}">
+    <Grid Margin="34">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel LastChildFill="False" Margin="0,0,0,22">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="#182338" />
+                <TextBlock Text="{Binding Subtitle}" Margin="0,6,0,0" Foreground="#738097" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Обновить" Command="{Binding RefreshCommand}"
+                        Style="{StaticResource CompactButton}" Margin="0,0,8,0" />
+                <Button Content="＋  Новый мастер" Click="NewMasterButton_OnClick" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="14" Padding="16">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                             ToolTip="Поиск по имени, телефону или логину" />
+                    <Button Content="Найти" Command="{Binding RefreshCommand}"
+                            Style="{StaticResource CompactButton}" Margin="8,0,0,0" />
+                    <ComboBox Width="150" Margin="8,0,0,0"
+                              SelectedValue="{Binding ActivityFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag"
+                              ToolTip="Фильтр по доступности мастера">
+                        <ComboBoxItem Content="Все мастера" Tag="all" />
+                        <ComboBoxItem Content="Активные" Tag="active" />
+                        <ComboBoxItem Content="Отключённые" Tag="inactive" />
+                    </ComboBox>
+                </WrapPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Информация о мастере" Command="{Binding ViewDetailsCommand}"
+                            Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            <DataGrid ItemsSource="{Binding Masters}" SelectedItem="{Binding SelectedMaster}"
+                      MouseDoubleClick="MastersGrid_MouseDoubleClick"
+                      PreviewMouseRightButtonDown="MastersGrid_PreviewMouseRightButtonDown"
+                      LoadingRow="MastersGrid_LoadingRow">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Мастер" Binding="{Binding FullName}" Width="*" />
+                    <DataGridTextColumn Header="Логин" Binding="{Binding Account.UserName}" Width="220" SortMemberPath="Account.UserName" />
+                    <DataGridTemplateColumn Header="Активен" Width="105" SortMemberPath="IsActive">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ToggleButton IsChecked="{Binding IsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              Style="{StaticResource ActiveSwitch}"
+                                              HorizontalAlignment="Center"
+                                              Click="MasterActiveToggle_OnClick" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            </DockPanel>
+        </Border>
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="#738097" Margin="2,12,0,0" />
+
+        <Grid Grid.RowSpan="3" Panel.ZIndex="30">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsEditorOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#40131A25" />
+            <Border Width="620" MaxHeight="710" Style="{StaticResource DialogCard}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.2" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,18">
+                        <Button DockPanel.Dock="Right" Content="×" Click="CloseMasterEditor_OnClick"
+                                Style="{StaticResource DialogCloseButton}" Margin="14,0,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="Карточка мастера" FontSize="21" FontWeight="Bold" Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="Учётная запись получит роль «Мастер». При первом входе временный пароль нужно сменить."
+                                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource DialogSection}">
+                                <StackPanel>
+                                    <TextBlock Text="ДАННЫЕ МАСТЕРА" Style="{StaticResource DialogSectionLabel}" />
+                                    <TextBlock Text="Имя или ФИО" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Телефон" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DialogSection}">
+                                <StackPanel>
+                                    <TextBlock Text="ДОСТУП В СИСТЕМУ" Style="{StaticResource DialogSectionLabel}" />
+                                    <TextBlock Text="Логин" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Временный пароль (не менее 8 символов)" Margin="0,0,0,5" />
+                                    <PasswordBox x:Name="TemporaryMasterPasswordBox" PasswordChanged="MasterPassword_OnChanged" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DialogSection}" Margin="0">
+                                <CheckBox Content="Мастер активен и может принимать назначения" IsChecked="{Binding IsActive}"
+                                          Style="{StaticResource SwitchCheckBox}" MinHeight="30" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="#E9EBEF" BorderThickness="0,1,0,0"
+                            Padding="0,14,0,0" Margin="0,12,0,0">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Отмена" Click="CloseMasterEditor_OnClick"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,2,8,2" />
+                                <Button Content="Сохранить" Click="SaveMasterButton_OnClick" MinWidth="105" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,16,0" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="3" Panel.ZIndex="31">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsDetailsOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#40131A25" />
+            <Border Width="760" MaxHeight="720" Style="{StaticResource DialogCard}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.2" /></Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseDetailsCommand}"
+                                Style="{StaticResource DialogCloseButton}" Margin="14,0,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding Details.FullName}" FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="Информация о мастере" FontSize="12"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                        <StackPanel>
+                            <UniformGrid Columns="3" Margin="0,0,0,12">
+                                <Border Style="{StaticResource DialogSection}" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="ТЕЛЕФОН" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.PhoneDisplay}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource DialogSection}" Margin="3,0">
+                                    <StackPanel>
+                                        <TextBlock Text="ЛОГИН" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.LoginDisplay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource DialogSection}" Margin="6,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="СТАТУС" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.ActivityLabel}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Border Style="{StaticResource DialogSection}" Margin="0,0,0,12">
+                                <UniformGrid Columns="3">
+                                    <StackPanel>
+                                        <TextBlock Text="ВСЕГО РАБОТ" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.TotalWorkCount}" FontSize="18" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="НЕ ЗАВЕРШЕНО" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.OpenWorkCount}" FontSize="18" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="ВЫПОЛНЕНО" Style="{StaticResource DialogSectionLabel}" />
+                                        <TextBlock Text="{Binding Details.CompletedWorkCount}" FontSize="18" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+                            <TextBlock Text="Назначенные работы" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <Grid Height="210">
+                                <DataGrid ItemsSource="{Binding Details.Works}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Заказ" Binding="{Binding OrderNumber}" Width="110" SortMemberPath="OrderId" />
+                                        <DataGridTextColumn Header="Изделие" Binding="{Binding GarmentDescription}" Width="*" />
+                                        <DataGridTextColumn Header="Работа" Binding="{Binding ServiceName}" Width="1.3*" />
+                                        <DataGridTextColumn Header="Срок" Binding="{Binding PlannedReadyAt, StringFormat=dd.MM.yyyy}" Width="105" />
+                                        <DataGridTextColumn Header="Состояние" Binding="{Binding WorkStateLabel}" Width="105" SortMemberPath="WorkStateSortOrder" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Text="Мастеру пока не назначали работы" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding Details.TotalWorkCount}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Закрыть" Command="{Binding CloseDetailsCommand}" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
